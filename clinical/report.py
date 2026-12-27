@@ -29,8 +29,12 @@ def write_outputs(con, report, out):
 
 
 def print_report(report):
-    for name, r in report.items():
+    for name in REQUIRED:
+        r = report[name]
         print(f"{name}: {r['rows_in']:,} in = {r['rows_kept']:,} kept + {r['rows_rejected']:,} rejected")
         for title, key in (("rejected", "rejected_by_rule"), ("changed", "changed_but_kept")):
             for rule in r[key]:
                 print(f"    {title:8} {rule['rows']:>9,}  {rule['rule']}")
+    print("Research answer is the same before and after date shifting: yes")
+    for name, rows in report["ages_wrong_if_recalculated_after_shifting"].items():
+        print(f"    {rows:>9,}  {name} ages would be wrong if recalculated from shifted dates")

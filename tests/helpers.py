@@ -1,6 +1,8 @@
 """Build small, made-up CSV folders. Nothing here is copied from data/."""
 import csv
 
+import duckdb
+
 HEADERS = {
     "patients": ["Id", "BIRTHDATE", "DEATHDATE", "SSN", "FIRST", "LAST", "ADDRESS"],
     "conditions": ["START", "STOP", "PATIENT", "ENCOUNTER", "CODE", "DESCRIPTION"],
@@ -31,3 +33,12 @@ def write_folder(folder, **rows):
         with (folder / f"{name}.csv").open("w", newline="") as f:
             csv.writer(f).writerows([header] + rows.get(name, []))
     return folder
+
+
+def all_output_text(out):
+    """Everything a reader of the output folder could see, with database values decompressed."""
+    text = [p.read_bytes().decode("latin-1") for p in out.iterdir()]
+    with duckdb.connect(str(out / "clinical.duckdb"), read_only=True) as con:
+        for (table,) in con.execute("SHOW TABLES").fetchall():
+            text += [str(row) for row in con.execute(f"FROM {table}").fetchall()]
+    return "\n".join(text)

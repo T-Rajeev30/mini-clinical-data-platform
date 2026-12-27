@@ -12,3 +12,7 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **AI did:** wrote the loader, cleaning rules, unit and drug-name tables, report and tests.
 - **Checked:** raw row counts were recounted with Python's own CSV reader and match the pipeline for all four files.
 - **AI got wrong:** its first header reader crashed if a file had a badly encoded character near the top. A new bad-input test caught it; such rows are now logged as malformed.
+
+## Stage 3: privacy and date shifting (27 Dec 2026)
+- **AI did:** wrote the pseudonyms, age calculation, date shifting, identifier check and tests, and scanned the real output for every ID, name, address and encounter ID in the input. It found none.
+- **AI got wrong:** its first leak test searched the raw bytes of the database file. DuckDB compresses its files, so that test could have missed a leak. It now reads back every stored value.

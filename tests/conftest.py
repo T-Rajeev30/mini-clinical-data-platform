@@ -22,3 +22,8 @@ def rejected():
     def read(con):
         return con.execute("SELECT file, row_number, rule FROM rejects ORDER BY ALL").fetchall()
     return read
+
+
+@pytest.fixture(autouse=True)
+def test_secret(monkeypatch):
+    monkeypatch.setenv("CLINICAL_SECRET", "made-up-secret-used-only-in-tests-0001")

@@ -7,7 +7,7 @@ from clinical.drugs import generic_name
 from clinical.ingest import InputError, load_all
 from clinical.normalize import normalize_all
 from clinical.pipeline import run
-from tests.helpers import condition, lab, medication, patient, write_folder
+from tests.helpers import HEADERS, all_output_text, condition, lab, medication, patient, write_folder
 
 
 def changes(con, file):
@@ -137,9 +137,11 @@ def test_outputs_contain_no_raw_values(tmp_path):
                           conditions=[condition("raw-id-1"), condition("raw-id-9")],
                           observations=[lab("raw-id-1", "secret-value")])
     report = run(folder, tmp_path / "out")
-    for name, r in report.items():
+    for name in HEADERS:
+        r = report[name]
         assert r["rows_in"] == r["rows_kept"] + r["rows_rejected"]
-    text = "".join(p.read_text() for p in (tmp_path / "out").iterdir())
+    text = all_output_text(tmp_path / "out")
+    assert "metformin" not in text and "Diabetes" in text   # proves the scan reads the database
     for raw in ("raw-id", "bad-date", "secret-value", "ssn-", "first-", "address-", "enc-"):
         assert raw not in text
     with (tmp_path / "out" / "rejects.csv").open() as f:
