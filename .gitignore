@@ -1,0 +1,17 @@
+# Patient data, pipeline outputs and secrets never enter git
+data/
+out/
+out*/
+*.zip
+*.csv
+!clinical/reference/*.csv
+*.duckdb
+*.duckdb.*
+*.db
+*.secret
+.env
+brief.pdf
+# Python
+.venv/
+__pycache__/
+.pytest_cache/

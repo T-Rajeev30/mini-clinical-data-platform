@@ -1,0 +1,18 @@
+code,test,standard_unit,low,high
+4548-4,Hemoglobin A1c,%,2,20
+2885-2,Total protein,g/dL,2,15
+10834-0,Globulin,g/dL,0.5,10
+1751-7,Albumin,g/dL,0.5,10
+718-7,Hemoglobin,g/dL,2,25
+2339-0,Glucose,mg/dL,,
+2345-7,Glucose,mg/dL,,
+2093-3,Total cholesterol,mg/dL,,
+2085-9,HDL cholesterol,mg/dL,,
+18262-6,LDL cholesterol,mg/dL,,
+2571-8,Triglycerides,mg/dL,,
+38483-4,Creatinine,mg/dL,,
+2160-0,Creatinine,mg/dL,,
+33914-3,Estimated GFR,mL/min/{1.73_m2},,
+29463-7,Body weight,kg,,
+8302-2,Body height,cm,,
+8310-5,Body temperature,Cel,,
