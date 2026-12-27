@@ -3,6 +3,8 @@
 Turns four synthetic patient CSV files into one clean, private dataset, and answers questions about it
 with counts that are safe to share. Python, DuckDB and FastAPI. No AI models or API keys at run time.
 
+**[Watch the 38-second demo](video/demo.mp4)**
+
 ## Architecture
 
 Two halves share one folder. The **pipeline** runs once, and turns raw files into a private dataset. The **question
