@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Clinical Data Platform</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<header>
+  <p class="brand">Mini Clinical Data Platform</p>
+  <nav aria-label="Pages">
+    <a href="#research">Research question</a>
+    <a href="#count">Count patients</a>
+    <a href="#quality">Data quality</a>
+    <a href="#attacks">Attack test</a>
+  </nav>
+</header>
+
+<main>
+  <p id="problem" role="alert" hidden></p>
+
+  <section id="research" hidden>
+    <h1>Research question</h1>
+    <form id="research-form">
+      <p class="sentence">
+        How many patients aged <input name="min_age" type="number" min="0" max="120" required aria-label="Minimum age"> or over
+        when they started <select name="drug" aria-label="Drug"></select>,
+        with <select name="diagnosis" aria-label="Diagnosis"></select>,
+        had at least one <select name="lab" aria-label="Lab test"></select>
+        <select name="operator" aria-label="Comparison"></select>
+        <input name="value" type="number" step="any" required aria-label="Lab value"> <span id="research-unit"></span>
+        on a later day, within <input name="within_days" type="number" min="1" max="36500" placeholder="any" aria-label="Within how many days, blank for any"> days?
+      </p>
+      <button>Get the count</button>
+      <button type="button" class="quiet" id="research-reset">Reset to the original question</button>
+    </form>
+    <div id="research-result" class="results" aria-live="polite"></div>
+  </section>
+
+  <section id="count" hidden>
+    <h1>Count patients</h1>
+    <p>Patients must match every filter. A lab filter means at least one result like that, on any date.</p>
+    <form id="count-form">
+      <div id="filters"></div>
+      <p class="adders">
+        <button type="button" class="quiet" data-add="diagnoses">Add diagnosis</button>
+        <button type="button" class="quiet" data-add="drugs">Add drug</button>
+        <button type="button" class="quiet" data-add="labs">Add lab result</button>
+      </p>
+      <button>Count patients</button>
+    </form>
+    <div id="count-result" class="results" aria-live="polite"></div>
+  </section>
+
+  <section id="quality" hidden>
+    <h1>Data quality</h1>
+    <p>Every row read from the four files was either kept or logged with a reason. These are rows, not patients.</p>
+    <div id="quality-result"></div>
+  </section>
+
+  <section id="attacks" hidden>
+    <h1>Attack test</h1>
+    <p>We attack our own privacy rules with real query patterns and compare three levels of defence. This runs on a
+       copy, so it does not use up any of your queries.</p>
+    <button id="attack-button">Run the attacks</button>
+    <div id="attack-result" aria-live="polite"></div>
+  </section>
+
+  <aside id="ledger" hidden>
+    <h2>Asked in this tab</h2>
+    <p>The auditor compares each new query with every one answered before, including earlier visits.</p>
+    <ol id="ledger-list"></ol>
+  </aside>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -40,7 +40,7 @@ def main():
     parser = argparse.ArgumentParser(prog="clinical")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, help_text in (("run", "clean a folder of CSV files"), ("answer", "answer the research question"),
-                            ("serve", "start the count API"), ("attack", "try to break the privacy rules")):
+                            ("serve", "start the website and count API"), ("attack", "try to break the privacy rules")):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--out", required=True)
         if name == "run":
@@ -59,6 +59,7 @@ def main():
         elif args.command == "attack":
             run_attacks(args.out)
         else:
+            print(f"Open http://127.0.0.1:{args.port} in a browser. Press Ctrl+C to stop.")
             uvicorn.run(create_app(args.out), host="127.0.0.1", port=args.port)
     except InputError as error:
         sys.exit(f"Input error: {error}")

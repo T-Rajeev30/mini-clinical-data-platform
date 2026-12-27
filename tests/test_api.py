@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from clinical.api import create_app
 from clinical.audit import REFUSAL
-from clinical.pipeline import run
+from clinical.pipeline import open_database, run
 from tests.helpers import condition, lab, medication, patient, write_folder
 
 COMBINATION = "Glipizide 5 MG / Metformin hydrochloride 500 MG Oral Tablet"
@@ -84,6 +84,32 @@ def test_not_a_number_threshold_is_rejected(client):
     assert response.status_code == 422
 
 
-def test_there_is_no_route_that_returns_records(client):
+def test_no_route_returns_a_patient(client, out):
     paths = set(client.get("/openapi.json").json()["paths"])
-    assert paths == {"/count"}
+    assert paths == {"/count", "/research", "/options", "/report", "/attacks"}
+    with open_database(out) as con:
+        patients = [p for (p,) in con.execute("SELECT patient FROM patients").fetchall()]
+    text = client.post("/research", json={}).text + client.post("/count", json={"diagnoses": ["44054006"]}).text
+    text += "".join(client.get(p).text for p in ("/options", "/report", "/attacks", "/"))
+    assert "made-up-" not in text and not any(p in text for p in patients)
+
+
+def test_research_route_uses_the_auditor(client):
+    # Patients 20-29 have all three: diabetes, metformin and a high HbA1c.
+    ok = {"status": "ok", "count": 10}
+    assert client.post("/research", json={}).json() == {"with_combinations": ok, "drug_alone": ok}
+    refused = {"status": "refused", "message": REFUSAL}
+    assert client.post("/research", json={"min_age": 99}).json() == {"with_combinations": refused, "drug_alone": refused}
+    assert client.post("/research", json={"min_age": -1}).status_code == 422
+    assert client.post("/research", json={"operator": "; DROP"}).status_code == 422
+
+
+def test_menus_leave_out_anything_rare(client):
+    codes = {d["code"] for d in client.get("/options").json()["diagnoses"]}
+    assert "ten" in codes and "rare" not in codes
+
+
+def test_website_loads_and_only_answers_on_this_computer(client):
+    for path in ("/", "/app.js", "/style.css"):
+        assert client.get(path).status_code == 200
+    assert client.get("/options", headers={"host": "evil.example"}).status_code == 400

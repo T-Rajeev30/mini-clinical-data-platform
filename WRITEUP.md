@@ -28,6 +28,6 @@ We also reject blank or impossible dates, events before birth, unknown patients,
 - It does not compare answers from before and after the data changes, and deleting its history resets it.
 - Gaps between a patient's events are preserved and very old patients stand out, so the database itself must stay private.
 
-**Left out, and why.** Logins (local demo only), differential privacy (exact counts were asked for), fixing mislabelled units (it would be a guess), and date or age filters in the API (each one makes singling people out easier; the `answer` command has them).
+**Left out, and why.** Logins (local demo only), differential privacy (exact counts were asked for), fixing mislabelled units (it would be a guess), and date or age filters in the general count query (each one makes singling people out easier; only the research question has them).
 
 **AI log, in short.** An AI assistant wrote most of the code and tests under my direction. It got wrong: the size of the protein unit problem, a loader that crashed on badly encoded text, and a leak test that could not see inside compressed files. I rejected picking the original feature by AI opinion and asked for measured evidence. Full log: `AI_LOG.md`.

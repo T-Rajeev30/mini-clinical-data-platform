@@ -33,21 +33,21 @@ Say: wrong unit, impossible date, unknown patient. Each is logged with a reason,
 
 **4. Try to single someone out (70 s)**
 
-Start the API in a second terminal: `python -m clinical serve --out out-demo`
-```
-ask() { curl -s -X POST http://127.0.0.1:8000/count -H 'content-type: application/json' -d "$1"; echo; }
-ask '{"diagnoses": ["44054006"]}'
-ask '{"drugs": ["metformin"], "labs": [{"code": "4548-4", "operator": ">", "value": 5.7}]}'
-```
+Start the website: `python -m clinical serve --out out-demo`, then open http://127.0.0.1:8000.
+
+- On **Count patients**, count Diabetes. It is answered.
+- Replace it with two filters: drug metformin, and lab Hemoglobin A1c above 5.7.
+
 Say: the first is answered. The second looks harmless, but subtracting our published research answer from it would
 isolate a few people, so it is refused. Restart the server and ask again: still refused.
 
 **5. Attack ourselves (40 s)**
-```
-python -m clinical attack --out out-demo
-```
+On **Attack test**, press "Run the attacks". (Or run `python -m clinical attack --out out-demo`.)
+
 Say: refusing small counts is not enough. Checking pairs stops the first attack but not the second. Checking all
 past queries together stops both.
+
+Then show **Data quality** for a moment: the same numbers as step 1.
 
 **6. Close (10 s)**
 Say: refusals still leak a little, so for real use we would add logins, query budgets and noise.

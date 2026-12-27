@@ -16,7 +16,7 @@ Download the hackathon data and unzip it into `data/`. It is not included here, 
 ```
 python -m clinical run --data data/coherent-clinical-data-csv --out out   # full pipeline
 python -m clinical answer --out out                                       # research question
-python -m clinical serve --out out                                        # API on http://127.0.0.1:8000
+python -m clinical serve --out out                                        # website and API on http://127.0.0.1:8000
 python -m clinical attack --out out                                       # attack our own privacy rules
 python -m pytest                                                          # tests, on made-up data
 python tests/independent_check.py --data data/coherent-clinical-data-csv  # second opinion on the answer
@@ -28,6 +28,12 @@ Any folder with the same four files works. `run` writes:
 - `audit.sqlite`: the patient set behind every answered query. Keep it: deleting it resets the auditor.
 
 Keep the output folder private. Only counts from `answer` and the API are meant to be shared.
+
+## Website
+Run `serve`, then open http://127.0.0.1:8000. It has four pages: the research question, patient counts,
+data quality and the attack test. Every count goes through the same auditor as the API. It is plain HTML, CSS
+and JavaScript in `clinical/web/`, with nothing to build and nothing loaded from the internet. Running the
+pipeline stays on the command line; restart `serve` after a new run.
 
 ## Ask a different research question
 Every part of the question is an option. Answers go through the same auditor, so some will be refused.
@@ -59,7 +65,9 @@ curl -X POST http://127.0.0.1:8000/count -H 'content-type: application/json' -d 
 | 403 | `{"status": "refused", "message": ...}`: the same message whatever the reason |
 | 422 | `{"status": "invalid", "problems": [...]}` |
 
-Interactive docs are at `/docs`. There is no login: it listens on this computer only.
+The website also uses `POST /research` (the research question, with the same options as `answer`), `GET /options`
+(menu names, leaving out anything with fewer than 10 patients), `GET /report` (rows per cleaning rule) and
+`GET /attacks`. Interactive docs are at `/docs`. There is no login: it listens on this computer only.
 
 ## Secret
 Patient IDs and date shifts come from a secret. Set `CLINICAL_SECRET` (at least 32 characters), or let the
@@ -76,7 +84,7 @@ that patient. A different secret gives different made-up IDs.
 | `clinical/privacy.py` | made-up IDs, ages, date shifting |
 | `clinical/research.py` | the research question in SQL |
 | `clinical/audit.py`, `clinical/attack.py` | the query auditor, and attacks on it |
-| `clinical/api.py` | the count API |
+| `clinical/api.py`, `clinical/web/` | the count API and the website |
 
 See [WRITEUP.md](WRITEUP.md) for design and limits, [DEMO.md](DEMO.md) for a walkthrough, and
 [AI_LOG.md](AI_LOG.md) for how AI was used.

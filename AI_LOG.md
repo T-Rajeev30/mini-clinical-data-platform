@@ -31,3 +31,9 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **AI did:** closed the known auditor limit above, and made every part of the research question an option in both the pipeline and the separate check.
 - **What it took:** about 198,000 random queries showed no gap in the old auditor, and a first hand-built attack was also blocked. A second one, with nine queries that hide a group in two partial results, beat the whole old auditor. It is now a test, and the last query is refused.
 - **AI got wrong:** it first quoted "58 of 82" ordinary queries answered, but that measurement changed from run to run. With a fixed order, five runs gave 63% to 74%.
+
+## Website (27 Dec 2026)
+- **I asked for** a web interface covering everything.
+- **AI did:** built it on the existing API with no framework, sent every count through the same auditor, and clicked through each page in a real browser.
+- **AI got wrong:** the menus first showed rare labels such as "ALT (Elevated)" for a common test. They now use each code's most common name.
+- **Left out:** starting the pipeline from the browser, so that a web page can never make the server read a folder.

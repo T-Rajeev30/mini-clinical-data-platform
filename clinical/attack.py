@@ -59,23 +59,35 @@ def find_tracker(sets, size, tries=1_000_000):
     return None
 
 
-def run_attacks(out):
+def attack_results(out):
+    """One entry per attack, with the outcome under each defence. Contains no patient counts."""
     with open_database(out) as con:
         patients = [p for (p,) in con.execute("SELECT patient FROM patients ORDER BY patient").fetchall()]
         position = {p: i for i, p in enumerate(patients)}
         sweep = threshold_sweep(con, position)
         tracker = find_tracker(group_queries(con, position), len(patients))
 
-    print("Attack 1: ask 'HbA1c above X' in steps of 0.1 and subtract neighbouring answers")
+    results = [{"attack": "Ask 'HbA1c above X' in steps of 0.1 and subtract neighbouring answers", "outcomes": []},
+               {"attack": "Combine four harmless-looking counts to find 'has A but neither B nor C'", "outcomes": []}]
     for name, defence in DEFENCES.items():
         answered = play(sweep, defence)
-        leaks = sum(is_small((sweep[a] & ~sweep[b]).sum()) for a, b in zip(answered, answered[1:]))
-        print(f"  {name:26} {len(answered):3} answered, {leaks:3} pairs isolate 1 to 9 people")
+        leaks = sum(int(is_small((sweep[a] & ~sweep[b]).sum())) for a, b in zip(answered, answered[1:]))
+        results[0]["outcomes"].append({"defence": name, "asked": len(sweep), "answered": len(answered),
+                                       "leaked": leaks > 0, "detail": f"{leaks} pairs isolate 1 to 9 people"})
+        if tracker:
+            answered = play(tracker, defence)
+            leaked = len(answered) == len(tracker)
+            results[1]["outcomes"].append({
+                "defence": name, "asked": len(tracker), "answered": len(answered), "leaked": leaked,
+                "detail": "small group isolated" if leaked else "attack fails without the last count"})
+    return results
 
-    print("Attack 2: four harmless-looking counts, combined to find 'has A but neither B nor C'")
-    if tracker is None:
-        print("  no such group found in this dataset")
-        return
-    for name, defence in DEFENCES.items():
-        answered = play(tracker, defence)
-        print(f"  {name:26} {len(answered):3} of 4 answered, {'LEAKED' if len(answered) == 4 else 'blocked'}")
+
+def run_attacks(out):
+    for number, result in enumerate(attack_results(out), 1):
+        print(f"Attack {number}: {result['attack']}")
+        for o in result["outcomes"]:
+            print(f"  {o['defence']:26} {o['answered']:3} of {o['asked']} answered   "
+                  f"{'LEAKED ' if o['leaked'] else 'blocked'}  {o['detail']}")
+        if not result["outcomes"]:
+            print("  no such group found in this dataset")
