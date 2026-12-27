@@ -110,7 +110,7 @@ def test_menus_leave_out_anything_rare(client):
 
 
 def test_website_loads_and_only_answers_on_this_computer(client):
-    for path in ("/", "/app.js", "/style.css"):
+    for path in ("/", "/app.js", "/index.css"):
         assert client.get(path).status_code == 200
     assert client.get("/options", headers={"host": "evil.example"}).status_code == 400
 

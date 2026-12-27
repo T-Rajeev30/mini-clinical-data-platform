@@ -31,9 +31,18 @@ Keep the output folder private. Only counts from `answer` and the API are meant 
 
 ## Website
 Run `serve`, then open http://127.0.0.1:8000. It has five pages: what we built, the research question,
-patient counts, data quality and the attack test, which includes a practice puzzle on made-up people. Every count goes through the same auditor as the API. It is plain HTML, CSS
-and JavaScript in `clinical/web/`, with nothing to build and nothing loaded from the internet. Running the
-pipeline stays on the command line; restart `serve` after a new run.
+patient counts, data quality and the attack test, which includes a practice puzzle on made-up people. Every count goes through the same auditor as the API. Press
+"Take the tour" for a guided walk. Every patient is drawn as a dot, and an answer lights up that many at random: the
+page is told the number, never who.
+
+It is a small React app in `frontend/src/`. The built copy is in `clinical/web/`, so running it needs only Python, and
+nothing is loaded from the internet. To change it (Node 22 or later):
+```
+cd frontend && npm install
+npm run dev      # live preview; needs `serve` running too
+npm run build    # updates clinical/web/
+```
+Running the pipeline stays on the command line; restart `serve` after a new run.
 
 ## Ask a different research question
 Every part of the question is an option. Answers go through the same auditor, so some will be refused.
@@ -84,7 +93,8 @@ that patient. A different secret gives different made-up IDs.
 | `clinical/privacy.py` | made-up IDs, ages, date shifting |
 | `clinical/research.py` | the research question in SQL |
 | `clinical/audit.py`, `clinical/attack.py` | the query auditor, and attacks on it |
-| `clinical/api.py`, `clinical/web/` | the count API and the website |
+| `clinical/api.py` | the count API |
+| `frontend/src/` | the website, one file per page; built into `clinical/web/` |
 | `clinical/demo.py` | the made-up people in the practice puzzle |
 
 See [WRITEUP.md](WRITEUP.md) for design and limits, [DEMO.md](DEMO.md) for a walkthrough, and

@@ -42,3 +42,8 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **I asked for** a more interactive, easier website that also shows what we built.
 - **AI did:** added a first page that follows the data through five steps, example questions, menus you can search, reasons behind a refusal, and a practice puzzle on 60 made-up people. The puzzle's outcomes come from the real auditor code.
 - **AI got wrong:** a mistyped menu choice was "restored" as the typo, and one example question was refused straight away. Both were found in browser checks and fixed.
+
+## React website (28 Dec 2026)
+- **I asked for** the interface in React, designed with design guidance, and a way to explore it.
+- **AI did:** rebuilt the pages as React components, drew all patients as a crowd of dots that lights up with each answer, and added a guided tour. The built files are committed, so running the platform still needs only Python.
+- **AI got wrong:** the first opening screen cut dots in half, and one sentence read badly ("metformin with Diabetes later had"). Both were changed after looking at screenshots.
