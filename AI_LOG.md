@@ -47,3 +47,8 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **I asked for** the interface in React, designed with design guidance, and a way to explore it.
 - **AI did:** rebuilt the pages as React components, drew all patients as a crowd of dots that lights up with each answer, and added a guided tour. The built files are committed, so running the platform still needs only Python.
 - **AI got wrong:** the first opening screen cut dots in half, and one sentence read badly ("metformin with Diabetes later had"). Both were changed after looking at screenshots.
+
+## Demo video (28 Dec 2026)
+- **I asked for** a motion-graphics explainer made with Remotion and HyperFrames.
+- **AI did:** made the explainer, and recorded a captioned walkthrough of the real app. The terminal scenes replay output from real runs with the waiting cut. This replaces the plan above to record the demo myself.
+- **AI got wrong:** in the first recording its drawn cursor blocked the buttons, so no answers appeared, and the first finished film had four black frames. Both were found by checking the video and fixed.
