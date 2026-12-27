@@ -3,6 +3,90 @@
 Turns four synthetic patient CSV files into one clean, private dataset, and answers questions about it
 with counts that are safe to share. Python, DuckDB and FastAPI. No AI models or API keys at run time.
 
+## Architecture
+
+Two halves share one folder. The **pipeline** runs once, and turns raw files into a private dataset. The **question
+side** reads that dataset, and every patient count it gives out must first pass the **auditor**.
+
+```mermaid
+flowchart TB
+    CSV["Raw CSV files<br/>patients, conditions, medications, observations"]
+
+    subgraph MEM["1. PIPELINE: raw data stays in memory"]
+        L["<b>Load</b> · ingest.py"] --> C["<b>Clean</b> · normalize.py, drugs.py"]
+        C --> P["<b>Protect</b> · privacy.py"]
+        P --> K["<b>Self-check</b> · privacy.py, pipeline.py"]
+        SECRET["Secret key, git-ignored"] -.-> P
+    end
+
+    subgraph DISK["2. OUTPUT FOLDER: no names or real patient IDs"]
+        DB[("<b>clinical.duckdb</b><br/>clean, private data")]
+        REP[("<b>rejects.csv, report.json</b><br/>what was rejected and why")]
+    end
+
+    subgraph ASK["3. QUESTIONS: only counts come out"]
+        WEB["<b>Website and API</b><br/>React, api.py"] --> Q["<b>Find matching patients</b> · SQL"]
+        CLI["<b>Command line</b><br/>answer"] --> Q
+        Q --> A{"<b>Auditor</b><br/>audit.py"}
+        A <-.-> HIST[("<b>audit.sqlite</b><br/>every past answer")]
+    end
+
+    CSV --> L
+    K --> DB
+    K --> REP
+    DB --> Q
+    A -->|safe| YES["A count"]
+    A -->|risky| NO["Refused"]
+
+    classDef gate fill:#ffc83d,stroke:#33234f,color:#231a35
+    classDef store fill:#e9e2f8,stroke:#5a3ea6,color:#231a35
+    classDef no fill:#f8d7da,stroke:#b8152f,color:#231a35
+    class A,YES gate
+    class REP,DB,HIST store
+    class NO no
+```
+
+### What the pipeline does
+| Step | What happens | Code |
+|---|---|---|
+| 1. Load | Reads every value as text, so a bad value reaches our rules instead of crashing the loader | `ingest.py` |
+| 2. Clean | Puts dates, units and drug names into one form. Rejects bad rows with a reason. Rows in must equal rows kept plus rows rejected | `normalize.py`, `drugs.py` |
+| 3. Protect | Replaces patient IDs with keyed hashes, works out ages, then moves each patient's dates by one secret shift. Names, addresses and other IDs are never copied | `privacy.py` |
+| 4. Self-check | Looks for leftover identifiers, and checks that shifting dates did not change the research answer | `privacy.py`, `pipeline.py` |
+| 5. Save | Writes the dataset and the quality report. The old database is replaced only once the new one is complete | `pipeline.py`, `report.py` |
+
+### What happens to a question
+```mermaid
+flowchart LR
+    Q["Question"] --> V{"Valid<br/>input?"}
+    V -->|no| E["Error 422"]
+    V -->|yes| S["Find matching<br/>patients"]
+    S --> C1{"At least<br/>10 people?"}
+    C1 -->|yes| C0{"Same group<br/>answered before?"}
+    C0 -->|yes| OK["Show the count"]
+    C0 -->|no| C2{"Differs from an<br/>earlier answer by<br/>1 to 9 people?"}
+    C2 -->|no| C3{"Can any mix of<br/>answers isolate<br/>1 to 9 people?"}
+    C3 -->|no| M["Remember it"] --> OK
+    C1 -->|no| R["Refused"]
+    C2 -->|yes| R
+    C3 -->|yes| R
+
+    classDef ok fill:#ffc83d,stroke:#33234f,color:#231a35
+    classDef no fill:#f8d7da,stroke:#b8152f,color:#231a35
+    class OK ok
+    class R,E no
+```
+The last check is what makes this platform different: four counts that each look harmless can still be added and
+subtracted to single people out. Every refusal has the same message, so it does not say which check failed.
+
+### Why it is built this way
+| Choice | Reason |
+|---|---|
+| DuckDB | Handles about 1.9 million rows on a laptop with plain SQL, and needs no server |
+| Raw data only in memory | Nothing raw is left on disk, even in temporary files |
+| SQLite for the auditor's history | Survives restarts, and locks so two questions at once cannot slip past each other |
+| One auditor for the website, API and command line | No way of asking skips the privacy checks |
+
 ## Setup (Python 3.10+)
 ```
 git clone https://github.com/T-Rajeev30/mini-clinical-data-platform.git
