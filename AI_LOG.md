@@ -52,3 +52,8 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **I asked for** a motion-graphics explainer made with Remotion and HyperFrames.
 - **AI did:** made the explainer, and recorded a captioned walkthrough of the real app. The terminal scenes replay output from real runs with the waiting cut. This replaces the plan above to record the demo myself.
 - **AI got wrong:** in the first recording its drawn cursor blocked the buttons, so no answers appeared, and the first finished film had four black frames. Both were found by checking the video and fixed.
+
+## Short demo and architecture (28 Dec 2026)
+- **I asked for** a demo under a minute with a strong opening and a good voice, and a clear architecture section in the README.
+- **AI did:** cut the film to 38 seconds, with a computer-generated voice (Kokoro), and drew the architecture from the code.
+- **AI got wrong:** it said a paid voice service was free to use, and it was not. It first typed a wrong row total on screen, and left out the bad-input tests that the brief asks for. All were fixed before publishing.
