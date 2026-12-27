@@ -1,0 +1,16 @@
+test_unknown_patient PASSED
+test_impossible_dates[2021-02-29-invalid_date] PASSED
+test_impossible_dates[2020-13-01-invalid_date] PASSED
+test_impossible_dates[03/04/2020-invalid_date] PASSED
+test_impossible_dates[-invalid_date] PASSED
+test_impossible_dates[1959-01-01-before_birth] PASSED
+test_impossible_dates[2999-01-01-future_date] PASSED
+test_bad_lab_results[6.4-mg/dL-unknown_unit] PASSED
+test_bad_lab_results[48-%-value_contradicts_unit] PASSED
+test_bad_lab_results[6.4--missing_unit] PASSED
+test_bad_lab_results[-%-missing_value] PASSED
+test_bad_lab_results[high-%-not_a_number] PASSED
+test_bad_lab_results[NaN-%-not_a_number] PASSED
+test_bad_lab_results[inf-%-not_a_number] PASSED
+test_g_per_l_label_on_a_g_per_dl_number_is_rejected_not_converted PASSED
+================ 15 passed, 89 deselected, 2 warnings in 3.36s =================

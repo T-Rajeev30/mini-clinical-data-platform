@@ -28,3 +28,6 @@ video/film/
 video/short/
 video/voice/*/
 video/remotion/build/
+video/.cache/
+video/.venv/
+!video/demo.mp4
