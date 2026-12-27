@@ -21,6 +21,7 @@ We also reject blank or impossible dates, events before birth, unknown patients,
 **Several queries that together reveal one person.** The history survives restarts, the published research answer counts as known, and every refusal looks the same. For real use we would add logins, a query budget per project and rounded or noisy counts.
 
 **Limits.**
+
 - Refusals can leak a little: a refusal hints that a small group exists.
 - The auditor always finds a single exposed person. It can miss some small groups that only appear by merging several partial results.
 - It gets stricter over time. In one test it answered 58 of 82 ordinary queries.
