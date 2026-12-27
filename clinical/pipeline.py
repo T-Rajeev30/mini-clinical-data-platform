@@ -4,10 +4,11 @@ from pathlib import Path
 import duckdb
 
 from clinical import privacy
-from clinical.ingest import load_all
+from clinical.audit import Auditor
+from clinical.ingest import InputError, load_all
 from clinical.normalize import normalize_all
 from clinical.report import build_report, write_outputs
-from clinical.research import research_count
+from clinical.research import research_patients
 
 DATABASE = "clinical.duckdb"
 
@@ -36,6 +37,7 @@ def run(data, out):
             write_outputs(con, report, out)
             con.execute("DETACH safe")
         unfinished.replace(out / DATABASE)   # the old database stays until the new one is complete
+        register_research_answer(out)
     finally:
         unfinished.unlink(missing_ok=True)
     return report
@@ -43,5 +45,18 @@ def run(data, out):
 
 def check_shift_keeps_answer(con):
     for combinations in (True, False):
-        if research_count(con, "unshifted", combinations) != research_count(con, "safe", combinations):
+        if research_patients(con, "unshifted", combinations) != research_patients(con, "safe", combinations):
             raise AssertionError("Date shifting changed the research answer")
+
+
+def open_database(out):
+    path = Path(out) / DATABASE
+    if not path.is_file():
+        raise InputError(f"No {DATABASE} in the output folder. Run the pipeline first.")
+    return duckdb.connect(str(path), read_only=True)
+
+
+def register_research_answer(out):
+    """We publish this answer, so the auditor must treat it as known before any other query."""
+    with open_database(out) as con:
+        Auditor.for_folder(con, out).ask(research_patients(con))

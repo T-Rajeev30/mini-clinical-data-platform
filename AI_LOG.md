@@ -16,3 +16,12 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 ## Stage 3: privacy and date shifting (27 Dec 2026)
 - **AI did:** wrote the pseudonyms, age calculation, date shifting, identifier check and tests, and scanned the real output for every ID, name, address and encounter ID in the input. It found none.
 - **AI got wrong:** its first leak test searched the raw bytes of the database file. DuckDB compresses its files, so that test could have missed a leak. It now reads back every stored value.
+
+## Stages 4 to 6: research answer, API, auditor and full tests (27 Dec 2026)
+- **AI did:** wrote the research query, a separate check in plain Python, the API, the auditor, the attack command and the tests. The two research answers match on the hackathon data and on three generated folders.
+- **I changed:** my first plan compared new queries with old ones in pairs. The AI measured four-query attacks that get past pair checks, and I accepted its proposal to check all past queries together.
+- **AI got wrong:** its first live API check hung because it called `localhost` while the server listens on `127.0.0.1`. The docs use `127.0.0.1`.
+- **Known limit we kept:** the auditor can miss some small groups that only appear by merging several partial results. The write-up says so.
+
+## Stage 7: docs (27 Dec 2026)
+- **AI did:** wrote the README, write-up and demo script. I record the demo video myself.

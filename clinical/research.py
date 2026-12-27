@@ -7,7 +7,7 @@ WITH first_metformin AS (
     WHERE {is_metformin}
     GROUP BY patient
 )
-SELECT count(*)
+SELECT m.patient
 FROM first_metformin m
 WHERE m.age >= 18
   AND EXISTS (SELECT 1 FROM {schema}.conditions c
@@ -18,7 +18,9 @@ WHERE m.age >= 18
 """
 
 
-def research_count(con, schema, combinations=True):
+def research_patients(con, schema="main", combinations=True):
+    """The matching patients. Callers must only ever show the count, through the auditor."""
     is_metformin = ("list_contains(string_split(drug, ' / '), 'metformin')" if combinations
                     else "drug = 'metformin'")
-    return con.execute(RESEARCH_SQL.format(schema=schema, is_metformin=is_metformin)).fetchone()[0]
+    rows = con.execute(RESEARCH_SQL.format(schema=schema, is_metformin=is_metformin)).fetchall()
+    return {patient for (patient,) in rows}

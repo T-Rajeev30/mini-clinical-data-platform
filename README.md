@@ -1,28 +1,75 @@
 # Mini Clinical Data Platform
 
-Turns four synthetic patient CSV files into one clean, private dataset with a safe count API.
-Work in progress: ingestion, normalization, privacy and date shifting are done. The research answer and the API come next.
+Turns four synthetic patient CSV files into one clean, private dataset, and answers questions about it
+with counts that are safe to share. Python, DuckDB and FastAPI. No AI models or API keys at run time.
 
 ## Setup (Python 3.10+)
 ```
+git clone https://github.com/T-Rajeev30/mini-clinical-data-platform.git
+cd mini-clinical-data-platform
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
 ```
+Download the hackathon data and unzip it into `data/`. It is not included here, and git ignores it.
 
-## Run
+## Commands
 ```
-python -m clinical run --data <folder> --out <folder>
-python -m pytest
+python -m clinical run --data data/coherent-clinical-data-csv --out out   # full pipeline
+python -m clinical answer --out out                                       # research question
+python -m clinical serve --out out                                        # API on http://127.0.0.1:8000
+python -m clinical attack --out out                                       # attack our own privacy rules
+python -m pytest                                                          # tests, on made-up data
+python tests/independent_check.py --data data/coherent-clinical-data-csv  # second opinion on the answer
 ```
-`<folder>` must hold `patients.csv`, `conditions.csv`, `medications.csv` and `observations.csv`.
-The run writes three files to the output folder:
+Any folder with the same four files works. `run` writes:
 - `clinical.duckdb`: the clean dataset, with made-up patient IDs and shifted dates
 - `rejects.csv`: file, row number, rule and reason for every rejected row
 - `report.json`: rows affected by each rule
+- `audit.sqlite`: the patient set behind every answered query. Keep it: deleting it resets the auditor.
+
+Keep the output folder private. Only counts from `answer` and the API are meant to be shared.
+
+## API
+`POST /count` returns how many patients match **every** filter. Give at least one.
+```
+curl -X POST http://127.0.0.1:8000/count -H 'content-type: application/json' -d '{
+  "diagnoses": ["44054006"],
+  "drugs": ["metformin"],
+  "labs": [{"code": "4548-4", "operator": ">", "value": 8}]
+}'
+```
+| Filter | Meaning |
+|---|---|
+| `diagnoses` | SNOMED codes, any date |
+| `drugs` | generic names; combination products count for each ingredient |
+| `labs` | at least one result where value `>`, `>=`, `<` or `<=` the threshold, in the standard unit |
+
+| Status | Body |
+|---|---|
+| 200 | `{"status": "ok", "count": ...}` |
+| 403 | `{"status": "refused", "message": ...}`: the same message whatever the reason |
+| 422 | `{"status": "invalid", "problems": [...]}` |
+
+Interactive docs are at `/docs`. There is no login: it listens on this computer only.
 
 ## Secret
 Patient IDs and date shifts come from a secret. Set `CLINICAL_SECRET` (at least 32 characters), or let the
-first run create `.clinical.secret`, which git ignores. Keep it private and keep it safe: anyone with the
-secret and a real patient ID can find that patient, and a different secret gives different made-up IDs.
+first run create `.clinical.secret`, which git ignores. Anyone with the secret and a real patient ID can find
+that patient. A different secret gives different made-up IDs.
 
-Data source: Coherent Data Set, MITRE, CC BY 4.0. The data is not included in this repository.
+## Where things are
+| File | Job |
+|---|---|
+| `clinical/pipeline.py` | the steps in order; start here |
+| `clinical/ingest.py` | load CSVs as text, log malformed rows |
+| `clinical/normalize.py` | cleaning rules, one line each |
+| `clinical/drugs.py`, `clinical/reference/` | generic names, units, conversion formulas |
+| `clinical/privacy.py` | made-up IDs, ages, date shifting |
+| `clinical/research.py` | the research question in SQL |
+| `clinical/audit.py`, `clinical/attack.py` | the query auditor, and attacks on it |
+| `clinical/api.py` | the count API |
+
+See [WRITEUP.md](WRITEUP.md) for design and limits, [DEMO.md](DEMO.md) for a walkthrough, and
+[AI_LOG.md](AI_LOG.md) for how AI was used.
+
+Data source: Coherent Data Set, MITRE, CC BY 4.0.

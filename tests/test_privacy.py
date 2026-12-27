@@ -6,7 +6,7 @@ import pytest
 from clinical import privacy
 from clinical.ingest import InputError
 from clinical.pipeline import run
-from clinical.research import research_count
+from clinical.research import research_patients
 from tests.helpers import all_output_text, condition, lab, medication, patient, write_folder
 
 SECRET = b"another-made-up-secret-for-tests-0002"
@@ -19,7 +19,7 @@ def run_folder(tmp_path, out="out", **rows):
 
 def answer(tmp_path, **rows):
     with run_folder(tmp_path, **rows) as con:
-        return research_count(con, "main")
+        return len(research_patients(con))
 
 
 def test_pseudonyms_are_stable_and_depend_on_the_secret():
