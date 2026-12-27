@@ -1,6 +1,6 @@
 # Demo video
 
-[demo.mp4](demo.mp4) is the 38-second demo. These are the files that made it.
+[demo.mp4](https://cdn.jsdelivr.net/gh/T-Rajeev30/mini-clinical-data-platform@6abc1d8/video/demo.mp4) is the 38-second demo. GitHub cannot play it on its own page, so the link streams this same file. These are the files that made it.
 
 | File | Job |
 |---|---|
