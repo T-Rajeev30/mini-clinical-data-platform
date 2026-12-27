@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from clinical.api import create_app
 from clinical.audit import REFUSAL
 from clinical.pipeline import open_database, run
+from deploy.people import invent
 from tests.helpers import condition, lab, medication, patient, write_folder
 
 COMBINATION = "Glipizide 5 MG / Metformin hydrochloride 500 MG Oral Tablet"
@@ -119,3 +120,19 @@ def test_practice_puzzle_shows_what_each_defence_stops(client):
     subtract, combine = client.get("/practice").json()["attacks"]
     assert [len(a) for a in subtract["answered"].values()] == [2, 1, 1]
     assert [len(a) for a in combine["answered"].values()] == [4, 4, 3]
+
+
+def test_public_demo_uses_only_invented_patients(tmp_path):
+    """The copy on Vercel must run the whole pipeline without the hackathon data."""
+    out = tmp_path / "out"
+    run(invent(tmp_path / "data"), out)
+    demo = TestClient(create_app(out, hosts=["*"]), base_url="https://demo.example")
+    assert demo.post("/research", json={}).json()["with_combinations"]["status"] == "ok"
+    outcomes = [[o["leaked"] for o in attack["outcomes"]] for attack in demo.get("/attacks").json()]
+    assert outcomes == [[True, False, False], [True, True, False]]
+
+
+def test_other_addresses_are_refused_by_default(tmp_path):
+    out = tmp_path / "out"
+    run(invent(tmp_path / "data", patients=50), out)
+    assert TestClient(create_app(out), base_url="https://demo.example").get("/report").status_code == 400

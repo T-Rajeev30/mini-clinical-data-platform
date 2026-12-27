@@ -18,6 +18,7 @@ from clinical.pipeline import open_database
 from clinical.research import Question, research_patients
 
 WEBSITE = Path(__file__).parent / "web"
+LOCAL_ONLY = ["127.0.0.1", "localhost", "testserver"]
 
 Operator = Literal[">", ">=", "<", "<="]
 Number = Annotated[float, Field(allow_inf_nan=False)]
@@ -90,12 +91,12 @@ def list_options(con):
             "labs": rows("code, mode(description) AS name, mode(unit) AS unit", "observations", "value IS NOT NULL")}
 
 
-def create_app(out):
+def create_app(out, hosts=LOCAL_ONLY):
     con = open_database(out)
     auditor = Auditor.for_folder(con, out)
     app = FastAPI(title="Mini Clinical Data Platform")
-    # Only answer requests addressed to this computer, so other websites cannot reach the API.
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+    # Unless told otherwise, only answer requests addressed to this computer, so other websites cannot reach the API.
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=hosts)
 
     def audited(patients):
         count = auditor.ask(patients)

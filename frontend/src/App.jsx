@@ -16,6 +16,9 @@ const PAGES = [
   { id: "attacks", name: "Attack test", Page: Attacks },
 ];
 
+// The real data is only ever served on this computer (clinical/api.py), so any other address is the public demo.
+const PUBLIC_DEMO = !["127.0.0.1", "localhost"].includes(location.hostname);
+
 // The page is the part of the address after #, so the back button and links just work.
 function usePage() {
   const read = () => PAGES.find((p) => `#${p.id}` === location.hash)?.id ?? PAGES[0].id;
@@ -52,6 +55,10 @@ export default function App() {
           {PAGES.map((p) => <a key={p.id} href={`#${p.id}`} aria-current={p.id === page ? "page" : undefined}>{p.name}</a>)}
         </nav>
       </header>
+      {PUBLIC_DEMO && (
+        <p className="notice">Public demo with 1,500 made-up patients, so answers differ from the hackathon data, which is not
+          uploaded. Visitors share one question history, and it resets from time to time.</p>
+      )}
       {problem && <p className="problem" role="alert">{problem}</p>}
       {!loaded && !problem && <p className="loading">Loading the clean data…</p>}
       {loaded && (
