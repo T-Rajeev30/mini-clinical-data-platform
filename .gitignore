@@ -21,3 +21,10 @@ proposal.pdf
 # Website build tools
 node_modules/
 *.mp4
+
+# video build files
+video/answer.txt
+video/film/
+video/short/
+video/voice/*/
+video/remotion/build/
