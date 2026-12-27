@@ -5,6 +5,9 @@ with counts that are safe to share. Python, DuckDB and FastAPI. No AI models or 
 
 **[Watch the 38-second demo](https://cdn.jsdelivr.net/gh/T-Rajeev30/mini-clinical-data-platform@6abc1d8/video/demo.mp4)**
 
+**[Try the live demo](https://mini-clinical-data-platform-iota.vercel.app)**: the real pipeline, auditor and website, on
+1,500 made-up patients. The hackathon data is not uploaded, so its answers differ from ours.
+
 ## Architecture
 
 Two halves share one folder. The **pipeline** runs once, and turns raw files into a private dataset. The **question
@@ -162,7 +165,7 @@ curl -X POST http://127.0.0.1:8000/count -H 'content-type: application/json' -d 
 
 The website also uses `POST /research` (the research question, with the same options as `answer`), `GET /options`
 (menu names, leaving out anything with fewer than 10 patients), `GET /report` (rows per cleaning rule),
-`GET /attacks` and `GET /practice` (the puzzle, made-up people only). Interactive docs are at `/docs`. There is no login: it listens on this computer only.
+`GET /attacks` and `GET /practice` (the puzzle, made-up people only). Interactive docs are at `/docs`. There is no login, so `serve` listens on this computer only.
 
 ## Secret
 Patient IDs and date shifts come from a secret. Set `CLINICAL_SECRET` (at least 32 characters), or let the
@@ -181,6 +184,7 @@ that patient. A different secret gives different made-up IDs.
 | `clinical/audit.py`, `clinical/attack.py` | the query auditor, and attacks on it |
 | `clinical/api.py` | the count API |
 | `frontend/src/` | the website, one file per page; built into `clinical/web/` |
+| `api/index.py`, `deploy/people.py` | the live demo on Vercel, and its made-up patients |
 | `clinical/demo.py` | the made-up people in the practice puzzle |
 
 See [WRITEUP.md](WRITEUP.md) for design and limits, [DEMO.md](DEMO.md) for a walkthrough, and

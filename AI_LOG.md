@@ -57,3 +57,9 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **I asked for** a demo under a minute with a strong opening and a good voice, and a clear architecture section in the README.
 - **AI did:** cut the film to 38 seconds, with a computer-generated voice (Kokoro), and drew the architecture from the code.
 - **AI got wrong:** it said a paid voice service was free to use, and it was not. It first typed a wrong row total on screen, and left out the bad-input tests that the brief asks for. All were fixed before publishing.
+
+## Live demo (28 Dec 2026)
+- **I asked for** the project to be deployed on Vercel.
+- **AI did:** deployed the real code on 1,500 invented patients, because the brief says not to upload the data. A notice on every page says so.
+- **AI got wrong:** its first invented patients had no small group for the second attack to find, so that attack showed nothing.
+- **Limit:** Vercel restarts copies of the site, so the live demo's question history resets. On your own computer it survives restarts.
