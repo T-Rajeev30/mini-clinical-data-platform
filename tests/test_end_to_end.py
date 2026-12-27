@@ -5,7 +5,7 @@ import sys
 import pytest
 
 from clinical.pipeline import open_database, run
-from clinical.research import research_patients
+from clinical.research import Question, research_patients
 from tests.generate import generate
 from tests.helpers import HEADERS, all_output_text
 from tests.independent_check import research_answer
@@ -39,3 +39,16 @@ def test_no_identifier_from_the_input_reaches_files_console_or_errors(tmp_path):
             for column in ("Id", "SSN", "FIRST", "LAST", "ADDRESS"):
                 assert row[column] not in seen
     assert "enc-person" not in seen and "person-unknown" not in seen
+
+
+@pytest.mark.parametrize("change", [
+    {"drug": "glipizide"}, {"min_age": 20}, {"value": 7.0}, {"operator": "<=", "value": 5.7}, {"within_days": 1}])
+def test_a_changed_question_still_matches_the_independent_check(tmp_path, change):
+    data = generate(tmp_path / "data", seed=5)
+    run(data, tmp_path / "out")
+    with open_database(tmp_path / "out") as con:
+        count = len(research_patients(con, question=Question(**change)))
+        usual = len(research_patients(con))
+    independent = {"compare" if k == "operator" else k: v for k, v in change.items()}
+    assert count == research_answer(data, **independent)
+    assert count > 0 and count != usual   # the option really changed something

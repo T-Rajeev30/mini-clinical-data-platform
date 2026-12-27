@@ -53,21 +53,47 @@ def test_four_queries_that_pass_every_pair_check(auditor):
     assert [auditor.ask(q) for q in queries] == [100, 60, 60, None]
 
 
-def test_no_mix_of_answers_ever_reveals_one_person(tmp_path, monkeypatch):
-    """Random queries on a tiny population. A person is revealed if their own row is a mix of answered rows."""
-    monkeypatch.setattr(audit, "MIN_COUNT", 2)
+def test_small_group_hidden_in_two_partial_results(auditor):
+    """Nine harmless-looking queries. Two results can be worked out from them, each involving 10 people:
+    "left + cover" and "right - cover". Added together, the cover cancels and 8 people are isolated."""
+    b = [range(i * 20, i * 20 + 20) for i in range(8)]
+    left, right, cover = range(160, 164), range(164, 168), range(168, 174)
+    split = group(range(0, 10), range(120, 130), range(168, 171))   # cuts the cover in two
+    queries = [split,
+               group(b[4], b[5], left, cover), group(b[4], b[6]), group(b[7], b[5]), group(b[7], b[6]),
+               group(b[0], b[1], right), group(b[0], b[2]), group(b[3], b[1], cover), group(b[3], b[2])]
+    assert [auditor.ask(q) for q in queries] == [23, 50, 40, 40, 40, 44, 40, 46, None]
+
+
+def test_too_many_combinations_to_check_means_refuse(monkeypatch):
+    harmless = np.array([[1, 2]]), np.array([5, 20]), np.array([5])   # rows, group sizes, pivot sizes
+    assert not audit.merges_into_small_group(*harmless)
+    monkeypatch.setattr(audit, "MAX_SUMS", 0)
+    assert audit.merges_into_small_group(*harmless)
+
+
+def test_no_mix_of_answers_ever_isolates_a_small_group(tmp_path, monkeypatch):
+    """Brute force on a tiny population where 1 to 3 people is "small": try every possible small group.
+    A group is exposed if its own row can be made by adding and subtracting answered rows."""
+    monkeypatch.setattr(audit, "MIN_COUNT", 4)
     rng = np.random.default_rng(0)
-    refused = 0
-    for trial in range(60):
-        auditor = Auditor(PEOPLE[:12], tmp_path / f"{trial}.sqlite")
-        answered = [np.ones(12)]
-        for _ in range(15):
-            members = rng.random(12) < 0.5
+    small_groups = [list(g) for size in (1, 2, 3) for g in combinations(range(14), size)]
+    refused = exposed = 0
+    for trial in range(80):
+        auditor = Auditor(PEOPLE[:14], tmp_path / f"{trial}.sqlite")
+        answered = [np.ones(14)]
+        for _ in range(20):
+            members = rng.random(14) < 0.5
             if auditor.ask({PEOPLE[i] for i in np.flatnonzero(members)}) is None:
                 refused += 1
             else:
                 answered.append(members.astype(float))
-        rank = np.linalg.matrix_rank(np.array(answered))
-        for person in np.eye(12):
-            assert np.linalg.matrix_rank(np.array(answered + [person])) == rank + 1
+        rows = np.array(answered)
+        # What is left of each group after removing everything the answered rows can explain.
+        explained = np.linalg.pinv(rows) @ rows
+        for people in small_groups:
+            row = np.zeros(14)
+            row[people] = 1
+            exposed += np.abs(row - row @ explained).max() < 1e-9
     assert refused > 0
+    assert exposed == 0

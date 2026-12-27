@@ -19,6 +19,12 @@ Say: the second script shares no code with the first and reads the raw files. Th
 no metformin combination products, so both ways of counting agree. We recommend including combinations, because
 those patients did start metformin.
 
+Optional, if there is time: change the question and check it again.
+```
+python -m clinical answer --out out-demo --drug simvastatin --lab 2093-3 --value 200
+python tests/independent_check.py --data data/coherent-clinical-data-csv --drug simvastatin --lab 2093-3 --value 200 --lab-unit mg/dL
+```
+
 **3. Break it with bad inputs (50 s)**
 ```
 python -m pytest -v -k "bad_lab or impossible or unknown_patient or contradicts or not_converted"

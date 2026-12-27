@@ -29,6 +29,15 @@ Any folder with the same four files works. `run` writes:
 
 Keep the output folder private. Only counts from `answer` and the API are meant to be shared.
 
+## Ask a different research question
+Every part of the question is an option. Answers go through the same auditor, so some will be refused.
+```
+python -m clinical answer --out out --drug simvastatin --lab 2093-3 --value 200
+python tests/independent_check.py --data <folder> --drug simvastatin --lab 2093-3 --value 200 --lab-unit mg/dL
+```
+Options: `--drug`, `--diagnosis`, `--lab`, `--operator`, `--value`, `--min-age`, `--within-days`.
+Put `<` and `>` in quotes: `--operator '<'`.
+
 ## API
 `POST /count` returns how many patients match **every** filter. Give at least one.
 ```

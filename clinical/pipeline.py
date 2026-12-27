@@ -45,7 +45,8 @@ def run(data, out):
 
 def check_shift_keeps_answer(con):
     for combinations in (True, False):
-        if research_patients(con, "unshifted", combinations) != research_patients(con, "safe", combinations):
+        before = research_patients(con, "unshifted", combinations=combinations)
+        if before != research_patients(con, "safe", combinations=combinations):
             raise AssertionError("Date shifting changed the research answer")
 
 

@@ -25,3 +25,9 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 
 ## Stage 7: docs (27 Dec 2026)
 - **AI did:** wrote the README, write-up and demo script. I record the demo video myself.
+
+## After stage 7: a stronger auditor and flexible questions (27 Dec 2026)
+- **I asked for** more depth once the main version worked.
+- **AI did:** closed the known auditor limit above, and made every part of the research question an option in both the pipeline and the separate check.
+- **What it took:** about 198,000 random queries showed no gap in the old auditor, and a first hand-built attack was also blocked. A second one, with nine queries that hide a group in two partial results, beat the whole old auditor. It is now a test, and the last query is refused.
+- **AI got wrong:** it first quoted "58 of 82" ordinary queries answered, but that measurement changed from run to run. With a fixed order, five runs gave 63% to 74%.

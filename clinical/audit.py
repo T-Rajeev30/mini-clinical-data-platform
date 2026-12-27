@@ -17,6 +17,7 @@ import numpy as np
 MIN_COUNT = 10
 REFUSAL = "Refused: this count is too small or could help identify someone."
 PRIME = 2_147_483_647   # exact whole-number arithmetic modulo a prime, so there is no rounding error
+MAX_SUMS = 20_000        # give up and refuse beyond this many partial sums
 
 
 def is_small(count):
@@ -30,16 +31,16 @@ def isolates_by_pair(new, known):
     return bool((is_small(only_in_new) | is_small(only_in_old)).any())
 
 
-def isolates_by_combination(new, known):
-    """Row-reduce the queries (Gaussian elimination), as an attacker would, and look for small groups."""
+def row_reduce(new, known):
+    """Gaussian elimination: rewrite all queries as the simplest results an attacker could work out."""
     # Patients that appear in exactly the same queries form one column. Largest groups go first,
     # so elimination removes them first and leaves the small groups exposed.
     groups, sizes = np.unique(np.vstack([known, new]), axis=1, return_counts=True)
     order = np.argsort(-sizes, kind="stable")
     rows, sizes = groups[:, order].astype(np.int64), sizes[order]
-
-    done = 0
+    pivots = []   # the column each finished row starts at
     for column in range(rows.shape[1]):
+        done = len(pivots)
         candidates = np.flatnonzero(rows[done:, column])
         if len(candidates) == 0:
             continue
@@ -48,11 +49,41 @@ def isolates_by_combination(new, known):
         multiples = rows[:, column].copy()
         multiples[done] = 0
         rows = (rows - np.outer(multiples, rows[done]) % PRIME) % PRIME
-        done += 1
-        if done == len(rows):
+        pivots.append(column)
+        if len(pivots) == len(rows):
             break
-    patients_involved = ((rows != 0) * sizes).sum(axis=1)
-    return bool(is_small(patients_involved).any())
+    return rows[:len(pivots)], sizes, pivots
+
+
+def isolates_by_combination(new, known):
+    rows, sizes, pivots = row_reduce(new, known)
+    if is_small(((rows != 0) * sizes).sum(axis=1)).any():
+        return True   # one result already depends on only 1 to 9 patients
+    small = [i for i, column in enumerate(pivots) if sizes[column] < MIN_COUNT]
+    return merges_into_small_group(rows[small], sizes, sizes[[pivots[i] for i in small]])
+
+
+def merges_into_small_group(rows, sizes, pivot_sizes):
+    """Can some of these rows be added up into a plain group (all 0s and 1s) of 1 to 9 patients?
+
+    After elimination each row is the only one with a value in its pivot column. So a plain group is
+    always a sum of whole rows, each used once or not at all, and trying those sums is exhaustive.
+    """
+    sums, totals = np.zeros((1, rows.shape[1]), dtype=np.int64), np.zeros(1, dtype=np.int64)
+    for i, row in enumerate(rows):
+        fits = totals + pivot_sizes[i] < MIN_COUNT
+        added = (sums[fits] + row) % PRIME
+        if is_small(((added == 1) * sizes).sum(axis=1)[(added <= 1).all(axis=1)]).any():
+            return True
+        sums = np.vstack([sums, added])
+        totals = np.concatenate([totals, totals[fits] + pivot_sizes[i]])
+        # Columns no later row touches are final: drop sums that are not 0 or 1 there.
+        final = ~(rows[i + 1:] != 0).any(axis=0)
+        possible = (sums[:, final] <= 1).all(axis=1)
+        sums, totals = sums[possible], totals[possible]
+        if len(sums) > MAX_SUMS:
+            return True   # too many to check, so refuse
+    return False
 
 
 def is_safe(new, known):
