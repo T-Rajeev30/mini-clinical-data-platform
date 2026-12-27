@@ -86,11 +86,11 @@ def test_not_a_number_threshold_is_rejected(client):
 
 def test_no_route_returns_a_patient(client, out):
     paths = set(client.get("/openapi.json").json()["paths"])
-    assert paths == {"/count", "/research", "/options", "/report", "/attacks"}
+    assert paths == {"/count", "/research", "/options", "/report", "/attacks", "/practice"}
     with open_database(out) as con:
         patients = [p for (p,) in con.execute("SELECT patient FROM patients").fetchall()]
     text = client.post("/research", json={}).text + client.post("/count", json={"diagnoses": ["44054006"]}).text
-    text += "".join(client.get(p).text for p in ("/options", "/report", "/attacks", "/"))
+    text += "".join(client.get(p).text for p in ("/options", "/report", "/attacks", "/practice", "/"))
     assert "made-up-" not in text and not any(p in text for p in patients)
 
 
@@ -113,3 +113,9 @@ def test_website_loads_and_only_answers_on_this_computer(client):
     for path in ("/", "/app.js", "/style.css"):
         assert client.get(path).status_code == 200
     assert client.get("/options", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_practice_puzzle_shows_what_each_defence_stops(client):
+    subtract, combine = client.get("/practice").json()["attacks"]
+    assert [len(a) for a in subtract["answered"].values()] == [2, 1, 1]
+    assert [len(a) for a in combine["answered"].values()] == [4, 4, 3]

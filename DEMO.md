@@ -34,15 +34,16 @@ Say: wrong unit, impossible date, unknown patient. Each is logged with a reason,
 **4. Try to single someone out (70 s)**
 
 Start the website: `python -m clinical serve --out out-demo`, then open http://127.0.0.1:8000.
+The first page, **What we built**, walks through the five steps. Click through them quickly.
 
 - On **Count patients**, count Diabetes. It is answered.
-- Replace it with two filters: drug metformin, and lab Hemoglobin A1c above 5.7.
+- Press the example **Metformin and HbA1c above 5.7**, then count.
 
 Say: the first is answered. The second looks harmless, but subtracting our published research answer from it would
 isolate a few people, so it is refused. Restart the server and ask again: still refused.
 
 **5. Attack ourselves (40 s)**
-On **Attack test**, press "Run the attacks". (Or run `python -m clinical attack --out out-demo`.)
+On **Attack test**, choose "Combine four answers" and play it against each defence. Then press "Run the attacks". (Or run `python -m clinical attack --out out-demo`.)
 
 Say: refusing small counts is not enough. Checking pairs stops the first attack but not the second. Checking all
 past queries together stops both.

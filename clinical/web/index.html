@@ -11,6 +11,7 @@
 <header>
   <p class="brand">Mini Clinical Data Platform</p>
   <nav aria-label="Pages">
+    <a href="#overview">What we built</a>
     <a href="#research">Research question</a>
     <a href="#count">Count patients</a>
     <a href="#quality">Data quality</a>
@@ -21,27 +22,46 @@
 <main>
   <p id="problem" role="alert" hidden></p>
 
+  <section id="overview" hidden>
+    <h1>Count patients without pointing at anyone</h1>
+    <p class="lead">This platform turns <span id="total-rows">four files</span> of patient records into clean, de-identified data.
+       You can ask how many patients match a question. It answers with a count, or refuses when the count could
+       help identify someone.</p>
+    <p class="actions">
+      <a class="button" href="#research">Ask the research question</a>
+      <a class="button quiet" href="#attacks">Try to beat the privacy check</a>
+    </p>
+
+    <h2>Follow the data</h2>
+    <p>Choose a step to see what happens there.</p>
+    <fieldset id="steps" class="steps"><legend class="hidden-label">Step</legend></fieldset>
+    <div id="step-detail" aria-live="polite"></div>
+  </section>
+
   <section id="research" hidden>
     <h1>Research question</h1>
+    <p>Change any part of the sentence, or start from one of these.</p>
+    <p class="examples" id="research-examples"></p>
     <form id="research-form">
       <p class="sentence">
         How many patients aged <input name="min_age" type="number" min="0" max="120" required aria-label="Minimum age"> or over
-        when they started <select name="drug" aria-label="Drug"></select>,
-        with <select name="diagnosis" aria-label="Diagnosis"></select>,
-        had at least one <select name="lab" aria-label="Lab test"></select>
+        when they started <input name="drug" list="drugs-list" required aria-label="Drug">,
+        with <input name="diagnosis" list="diagnoses-list" required aria-label="Diagnosis">,
+        had at least one <input name="lab" list="labs-list" required aria-label="Lab test">
         <select name="operator" aria-label="Comparison"></select>
         <input name="value" type="number" step="any" required aria-label="Lab value"> <span id="research-unit"></span>
         on a later day, within <input name="within_days" type="number" min="1" max="36500" placeholder="any" aria-label="Within how many days, blank for any"> days?
       </p>
+      <ol class="timeline" id="timeline" aria-label="What each patient must have, in order"></ol>
       <button>Get the count</button>
-      <button type="button" class="quiet" id="research-reset">Reset to the original question</button>
     </form>
     <div id="research-result" class="results" aria-live="polite"></div>
   </section>
 
   <section id="count" hidden>
     <h1>Count patients</h1>
-    <p>Patients must match every filter. A lab filter means at least one result like that, on any date.</p>
+    <p>Add filters and count the patients who match all of them. Start from an example, or build your own.</p>
+    <p class="examples" id="count-examples"></p>
     <form id="count-form">
       <div id="filters"></div>
       <p class="adders">
@@ -49,6 +69,7 @@
         <button type="button" class="quiet" data-add="drugs">Add drug</button>
         <button type="button" class="quiet" data-add="labs">Add lab result</button>
       </p>
+      <p id="count-sentence" class="reading" aria-live="polite"></p>
       <button>Count patients</button>
     </form>
     <div id="count-result" class="results" aria-live="polite"></div>
@@ -56,14 +77,34 @@
 
   <section id="quality" hidden>
     <h1>Data quality</h1>
-    <p>Every row read from the four files was either kept or logged with a reason. These are rows, not patients.</p>
+    <p>Every row read from the four files was either kept or logged with a reason. These are rows, not patients.
+       Open a rule to see a made-up example.</p>
     <div id="quality-result"></div>
   </section>
 
   <section id="attacks" hidden>
     <h1>Attack test</h1>
-    <p>We attack our own privacy rules with real query patterns and compare three levels of defence. This runs on a
-       copy, so it does not use up any of your queries.</p>
+    <p>Refusing small counts is not enough: someone can ask for large counts and do the arithmetic.
+       Play the attacker here and see which defence stops you.</p>
+
+    <h2>Practise on 60 made-up people</h2>
+    <div class="puzzle">
+      <div>
+        <fieldset id="puzzle-attack" class="choices"><legend>Your attack</legend></fieldset>
+        <fieldset id="puzzle-defence" class="choices"><legend>The defence</legend></fieldset>
+        <button type="button" id="puzzle-next">Ask the first question</button>
+        <button type="button" class="quiet" id="puzzle-restart">Start over</button>
+        <ol id="puzzle-log"></ol>
+      </div>
+      <div>
+        <div id="people" class="people" role="img"></div>
+        <p id="puzzle-caption" class="caption" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <h2>Run it on the real data</h2>
+    <p>The same kinds of attack against the cleaned hackathon data. This runs on a copy, so it does not use up any of
+       your questions.</p>
     <button id="attack-button">Run the attacks</button>
     <div id="attack-result" aria-live="polite"></div>
   </section>
@@ -73,6 +114,9 @@
     <p>The auditor compares each new query with every one answered before, including earlier visits.</p>
     <ol id="ledger-list"></ol>
   </aside>
+  <datalist id="diagnoses-list"></datalist>
+  <datalist id="drugs-list"></datalist>
+  <datalist id="labs-list"></datalist>
 </main>
 <script src="app.js"></script>
 </body>

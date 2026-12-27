@@ -30,8 +30,8 @@ Any folder with the same four files works. `run` writes:
 Keep the output folder private. Only counts from `answer` and the API are meant to be shared.
 
 ## Website
-Run `serve`, then open http://127.0.0.1:8000. It has four pages: the research question, patient counts,
-data quality and the attack test. Every count goes through the same auditor as the API. It is plain HTML, CSS
+Run `serve`, then open http://127.0.0.1:8000. It has five pages: what we built, the research question,
+patient counts, data quality and the attack test, which includes a practice puzzle on made-up people. Every count goes through the same auditor as the API. It is plain HTML, CSS
 and JavaScript in `clinical/web/`, with nothing to build and nothing loaded from the internet. Running the
 pipeline stays on the command line; restart `serve` after a new run.
 
@@ -66,8 +66,8 @@ curl -X POST http://127.0.0.1:8000/count -H 'content-type: application/json' -d 
 | 422 | `{"status": "invalid", "problems": [...]}` |
 
 The website also uses `POST /research` (the research question, with the same options as `answer`), `GET /options`
-(menu names, leaving out anything with fewer than 10 patients), `GET /report` (rows per cleaning rule) and
-`GET /attacks`. Interactive docs are at `/docs`. There is no login: it listens on this computer only.
+(menu names, leaving out anything with fewer than 10 patients), `GET /report` (rows per cleaning rule),
+`GET /attacks` and `GET /practice` (the puzzle, made-up people only). Interactive docs are at `/docs`. There is no login: it listens on this computer only.
 
 ## Secret
 Patient IDs and date shifts come from a secret. Set `CLINICAL_SECRET` (at least 32 characters), or let the
@@ -85,6 +85,7 @@ that patient. A different secret gives different made-up IDs.
 | `clinical/research.py` | the research question in SQL |
 | `clinical/audit.py`, `clinical/attack.py` | the query auditor, and attacks on it |
 | `clinical/api.py`, `clinical/web/` | the count API and the website |
+| `clinical/demo.py` | the made-up people in the practice puzzle |
 
 See [WRITEUP.md](WRITEUP.md) for design and limits, [DEMO.md](DEMO.md) for a walkthrough, and
 [AI_LOG.md](AI_LOG.md) for how AI was used.

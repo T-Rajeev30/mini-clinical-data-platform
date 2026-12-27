@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from clinical.attack import attack_results
 from clinical.audit import MIN_COUNT, REFUSAL, Auditor
+from clinical.demo import practice_attacks
 from clinical.pipeline import open_database
 from clinical.research import Question, research_patients
 
@@ -133,6 +134,11 @@ def create_app(out):
     @cache
     def attacks():
         return attack_results(out)
+
+    @app.get("/practice")
+    def practice():
+        """The practice puzzle: made-up people only."""
+        return practice_attacks()
 
     app.mount("/", StaticFiles(directory=WEBSITE, html=True))   # last, so it cannot hide a route above
     return app

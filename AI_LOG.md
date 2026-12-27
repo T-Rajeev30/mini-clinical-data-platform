@@ -37,3 +37,8 @@ I used an AI coding assistant. This file records what it did, what it got wrong,
 - **AI did:** built it on the existing API with no framework, sent every count through the same auditor, and clicked through each page in a real browser.
 - **AI got wrong:** the menus first showed rare labels such as "ALT (Elevated)" for a common test. They now use each code's most common name.
 - **Left out:** starting the pipeline from the browser, so that a web page can never make the server read a folder.
+
+## Friendlier website (27 Dec 2026)
+- **I asked for** a more interactive, easier website that also shows what we built.
+- **AI did:** added a first page that follows the data through five steps, example questions, menus you can search, reasons behind a refusal, and a practice puzzle on 60 made-up people. The puzzle's outcomes come from the real auditor code.
+- **AI got wrong:** a mistyped menu choice was "restored" as the typo, and one example question was refused straight away. Both were found in browser checks and fixed.
